@@ -1,65 +1,63 @@
 from datetime import datetime
-from sqlalchemy import create_engine, Column, Integer, String, Text, ForeignKey, DateTime
-from sqlalchemy.orm import declarative_base, relationship, sessionmaker
+from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
+from app import db
 
-# Базовый класс для моделей
-Base = declarative_base()
-
-# 1. Пользователи (Менеджеры и Исполнители)
-class User(Base):
+class User(db.Model):
     __tablename__ = 'users'
+    id = db.Column(db.Integer, primary_key=True, index=True)
+    full_name = db.Column(db.String(100), nullable=False)
+    role = db.Column(db.String(50), nullable=False, default='user')
+    email = db.Column(db.String(100), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
 
-    id = Column(Integer, primary_key=True, index=True)
-    full_name = Column(String(100), nullable=False)
-    role = Column(String(50), nullable=False) # 'manager' или 'executor'
-    email = Column(String(100), unique=True, nullable=False)
+    tasks_assigned = db.relationship("Task", back_populates="assignee")
+    comments = db.relationship("Comment", back_populates="author")
 
-    # Связи: один пользователь может быть автором многих задач и комментариев
-    tasks_assigned = relationship("Task", back_populates="assignee")
-    comments = relationship("Comment", back_populates="author")
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
 
-# 2. Проекты
-class Project(Base):
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+
+class Project(db.Model):
     __tablename__ = 'projects'
+    id = db.Column(db.Integer, primary_key=True, index=True)
+    name = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text)
+    tasks = db.relationship("Task", back_populates="project", cascade="all, delete-orphan")
 
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(100), nullable=False)
-    description = Column(Text)
-
-    # Связь: в проекте много задач
-    tasks = relationship("Task", back_populates="project", cascade="all, delete-orphan")
-
-# 3. Задачи
-class Task(Base):
+class Task(db.Model):
     __tablename__ = 'tasks'
+    id = db.Column(db.Integer, primary_key=True, index=True)
+    title = db.Column(db.String(200), nullable=False)
+    description = db.Column(db.Text)
+    status = db.Column(db.String(50), default='todo')
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    project_id = db.Column(db.Integer, db.ForeignKey('projects.id'), nullable=False)
+    assignee_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
 
-    id = Column(Integer, primary_key=True, index=True)
-    title = Column(String(200), nullable=False)
-    description = Column(Text)
-    status = Column(String(50), default='todo') # todo, in_progress, done
-    created_at = Column(DateTime, default=datetime.utcnow)
+    project = db.relationship("Project", back_populates="tasks")
+    assignee = db.relationship("User", back_populates="tasks_assigned")
+    comments = db.relationship("Comment", back_populates="task", cascade="all, delete-orphan")
 
-    # Внешние ключи
-    project_id = Column(Integer, ForeignKey('projects.id'), nullable=False)
-    assignee_id = Column(Integer, ForeignKey('users.id'), nullable=True) # Может быть не назначена
-
-    # Связи
-    project = relationship("Project", back_populates="tasks")
-    assignee = relationship("User", back_populates="tasks_assigned")
-    comments = relationship("Comment", back_populates="task", cascade="all, delete-orphan")
-
-# 4. Комментарии
-class Comment(Base):
+class Comment(db.Model):
     __tablename__ = 'comments'
+    id = db.Column(db.Integer, primary_key=True, index=True)
+    text = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    task_id = db.Column(db.Integer, db.ForeignKey('tasks.id'), nullable=False)
+    author_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
 
-    id = Column(Integer, primary_key=True, index=True)
-    text = Column(Text, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
-
-    # Внешние ключи
-    task_id = Column(Integer, ForeignKey('tasks.id'), nullable=False)
-    author_id = Column(Integer, ForeignKey('users.id'), nullable=False)
-
-    # Связи
-    task = relationship("Task", back_populates="comments")
-    author = relationship("User", back_populates="comments")
+    task = db.relationship("Task", back_populates="comments")
+    author = db.relationship("User", back_populates="comments")
+class Material(db.Model):
+    __tablename__ = 'materials'
+    
+    id = db.Column(db.Integer, primary_key=True, index=True)
+    title = db.Column(db.String(200), nullable=False)
+    content = db.Column(db.Text, nullable=False)
+    is_ai = db.Column(db.Boolean, default=False)
+    
+    def __repr__(self):
+        return f"<Material {self.title}>"
