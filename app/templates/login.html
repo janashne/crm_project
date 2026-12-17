@@ -27,11 +27,33 @@
             {% endif %}
         {% endwith %}
 
-        <form method="POST" action="/login">
-            <input type="email" name="email" placeholder="Email" required>
-            <input type="password" name="password" placeholder="Пароль" required>
-            <button type="submit">Войти</button>
-        </form>
+<form id="login-form">
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Пароль" required>
+    <button type="submit">Войти</button>
+</form>
+
+<script>
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value,
+        }),
+    });
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.msg || 'Неверный логин или пароль');
+        return;
+    }
+    const data = await res.json();
+    localStorage.setItem('jwt', data.access_token);
+    window.location.href = '/';
+});
+</script>
         
         <div class="link">
             Нет аккаунта? <a href="/register">Зарегистрироваться</a>

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="board" id="board">
+  <div class="column" data-status="todo">
+    <h2>Todo</h2>
+    <div class="cards" id="col-todo"></div>
+  </div>
+  <div class="column" data-status="in_progress">
+    <h2>In Progress</h2>
+    <div class="cards" id="col-in_progress"></div>
+  </div>
+  <div class="column" data-status="done">
+    <h2>Done</h2>
+    <div class="cards" id="col-done"></div>
+  </div>
+</div>
+<button id="ai-advice-btn" class="btn-ai">Совет от ИИ</button>
+<div id="ai-modal" class="modal hidden">
+  <div class="modal-content">
+    <h3>Совет от ИИ</h3>
+    <pre id="ai-answer"></pre>
+    <button id="ai-close">Закрыть</button>
+  </div>
+</div>
+{% endblock %}

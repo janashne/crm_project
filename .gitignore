@@ -28,3 +28,11 @@ app/static/uploads/*
 # ОС
 .DS_Store
 Thumbs.db
+
+# Сборка PyInstaller
+build/
+dist/
+*.spec
+
+# Логи
+*.log

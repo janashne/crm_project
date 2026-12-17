@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h1>Панель администратора</h1>
+<table class="admin-table">
+  <thead><tr><th>ID</th><th>Email</th><th>Роль</th><th>Действия</th></tr></thead>
+  <tbody id="admin-users"></tbody>
+</table>
+{% endblock %}

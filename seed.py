@@ -1,4 +1,5 @@
-from app import create_app, db
+from main import create_app
+from app.extensions import db
 from app.models import User, Project, Task, Comment
 
 def init_db():

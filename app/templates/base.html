@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CRM{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="{{ url_for('tasks.dashboard') }}">Dashboard</a>
+    {% if current_user_is_admin %}
+      <a href="{{ url_for('admin.panel') }}">Admin</a>
+    {% endif %}
+    <a href="#" id="logout-btn">Выйти</a>
+  </nav>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='js/board.js') }}"></script>
+</body>
+</html>
